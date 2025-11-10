@@ -9,12 +9,12 @@ using namespace std;
 
 Book::Book() : MediaItem("", "", 0), m_author(nullptr), m_country{}, m_price(0.0) {}
 
-Book::Book(const std::string& author, const std::string& title, const char country[3], double price, unsigned short year, const std::string& summary)
+Book::Book(const string& author, const string& title, const char country[3], double price, unsigned short year, const string& summary)
     : MediaItem(title, summary, year),
     m_author(author),
     m_price(price)
 {
-    std::strncpy(m_country, country, 2);
+    strncpy(m_country, country, 2);
     m_country[2] = '\0';
 }
 
@@ -69,27 +69,24 @@ Book* Book::createItem(const std::string& strBook) {
     }
 
     string line;
-    while (std::getline(file, line)) {
+    while (getline(file, line)) {
 
         MediaItem::trim(line);
 
-        // Step 1: check the raw line itself
         if (line.empty() || line[0] == '#') {
-            throw std::invalid_argument("Not a valid book.");
+            throw invalid_argument("Not a valid book.");
         }
 
-        std::stringstream ss(line);
-        std::string author, title, country, priceStr, yearStr, summary;
+        stringstream ss(line);
+        string author, title, country, priceStr, yearStr, summary;
 
-        // Read each field separated by ',':
-        std::getline(ss, author, ',');
-        std::getline(ss, title, ',');
-        std::getline(ss, country, ',');
-        std::getline(ss, priceStr, ',');
-        std::getline(ss, yearStr, ',');
-        std::getline(ss, summary);
+        getline(ss, author, ',');
+        getline(ss, title, ',');
+        getline(ss, country, ',');
+        getline(ss, priceStr, ',');
+        getline(ss, yearStr, ',');
+        getline(ss, summary);
 
-        // Trim fields if needed:
         MediaItem::trim(author);
         MediaItem::trim(title);
         MediaItem::trim(country);
@@ -97,9 +94,8 @@ Book* Book::createItem(const std::string& strBook) {
         MediaItem::trim(yearStr);
         MediaItem::trim(summary);
 
-        // Convert price and year:
-        double price = std::stod(priceStr);
-        unsigned short year = static_cast<unsigned short>(std::stoi(yearStr));
+        double price = stod(priceStr);
+        unsigned short year = static_cast<unsigned short>(stoi(yearStr));
 
         return new Book(author, title, country.c_str(), price, year, summary);
     }
