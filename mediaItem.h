@@ -31,7 +31,7 @@ namespace seneca
 		std::string getSummary() const { return m_summary; }
 		void setSummary(const std::string& summary) { m_summary = summary; }
 		unsigned short getYear() const { return m_year; }
-		//void setYear(unsigned short year) { m_year = year; }
+		void setYear(unsigned short year) { m_year = year; }
 
 		virtual void display(std::ostream& out = std::cout) const = 0;
 
