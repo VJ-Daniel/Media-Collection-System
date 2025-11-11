@@ -65,9 +65,9 @@ Movie* Movie::createItem(const std::string& strMovie) {
         stringstream ss(line);
         string title, summary, yearStr;
 
-        getline(ss, title);
-        getline(ss, summary);
-        getline(ss, yearStr);
+        getline(ss, title, ',');
+        getline(ss, summary, ',');
+        getline(ss, yearStr, ',');
 
         MediaItem::trim(title);
         MediaItem::trim(summary);

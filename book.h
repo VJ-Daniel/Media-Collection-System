@@ -12,7 +12,6 @@ namespace seneca {
 	public:
 		void display(std::ostream& out) const override;
 		Book* createItem(const std::string& strBook);
-
 	};
 }
 #endif // !SENECA_BOOK_H
