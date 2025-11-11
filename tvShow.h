@@ -1,75 +1,75 @@
-#ifndef SENECA_TVSHOW_H
+﻿#ifndef SENECA_TVSHOW_H
 #define SENECA_TVSHOW_H
 #include <list>
 #include <vector>
+#include <sstream>
+#include <fstream>
 #include "mediaItem.h"
 
 namespace seneca {
-	class TvShow : public MediaItem {
-		struct TvEpisode
-		{
-			const TvShow* m_show{};
-			unsigned short m_numberOverall{};
-			unsigned short m_season{};
-			unsigned short m_numberInSeason{};
-			std::string m_airDate{};
-			unsigned int m_length{};
-			std::string m_title{};
-			std::string m_summary{};
-		};
+    class TvShow : public MediaItem {
+        struct TvEpisode
+        {
+            const TvShow* m_show{};
+            unsigned short m_numberOverall{};
+            unsigned short m_season{};
+            unsigned short m_numberInSeason{};
+            std::string m_airDate{};
+            unsigned int m_length{};
+            std::string m_title{};
+            std::string m_summary{};
+        };
 
-		unsigned int m_id;
-		std::vector<TvEpisode> m_episodes;
+        unsigned int m_id;
+        std::vector<TvEpisode> m_episodes;
 
-		TvShow();
-		TvShow(unsigned int id, const std::string& title, unsigned short year, const std::string& summary);
+        TvShow();
+        TvShow(unsigned int id, const std::string& title, unsigned short year, const std::string& summary);
         //add any constructors that are necessary for your design
         //this class will not offer any public constructors
         //add any other private members that is required by your design
 
-	public:
-		void display(std::ostream& out) const override;
-		TvShow* createItem(const std::string& strShow);
+    public:
+        void display(std::ostream& out) const override;
+        static TvShow* createItem(const std::string& strShow);
 
         template<typename Collection_t>
-        void addEpisode(Collection_t& col, const std::string& strEpisode) {
-            // Validate
-            if (strEpisode.empty() || strEpisode[0] == '#')
+        static void addEpisode(Collection_t& col, const std::string& strEpisode) {
+            // 1. Validate input
+            if (strEpisode.empty() || strEpisode[0] == '#') {
                 throw std::invalid_argument("Not a valid episode.");
+            }
 
+            // 2. Extract tokens
             std::stringstream ss(strEpisode);
-            std::string idStr, epsNum, seaNum, epsInSea, airDate, lengthStr, title, summary;
+            std::string idStr, epsNumStr, seasonStr, epsInSeasonStr, airDate, lengthStr, title, summary;
 
-            getline(ss, idStr, ',');
-            getline(ss, epsNum, ',');
-            getline(ss, seaNum, ',');
-            getline(ss, epsInSea, ',');
-            getline(ss, airDate, ',');
-            getline(ss, lengthStr, ',');
-            getline(ss, title, ',');
-            getline(ss, summary);
+            std::getline(ss, idStr, ',');
+            std::getline(ss, epsNumStr, ',');
+            std::getline(ss, seasonStr, ',');
+            std::getline(ss, epsInSeasonStr, ',');
+            std::getline(ss, airDate, ',');
+            std::getline(ss, lengthStr, ',');
+            std::getline(ss, title, ',');
+            std::getline(ss, summary);
 
-            // Trim all
+            // 3. Trim values
             MediaItem::trim(idStr);
-            MediaItem::trim(epsNum);
-            MediaItem::trim(seaNum);
-            MediaItem::trim(epsInSea);
+            MediaItem::trim(epsNumStr);
+            MediaItem::trim(seasonStr);
+            MediaItem::trim(epsInSeasonStr);
             MediaItem::trim(airDate);
             MediaItem::trim(lengthStr);
             MediaItem::trim(title);
             MediaItem::trim(summary);
 
-            // Convert
-            unsigned int id = std::stoi(idStr);
-            unsigned short numberOverall = static_cast<unsigned short>(std::stoi(epsNum));
+            // 4. Convert numeric fields
+            unsigned int id = std::stoul(idStr);
+            unsigned short epNum = static_cast<unsigned short>(std::stoul(epsNumStr));
+            unsigned short season = seasonStr.empty() ? 1 : static_cast<unsigned short>(std::stoul(seasonStr));
+            unsigned short epInSeason = static_cast<unsigned short>(std::stoul(epsInSeasonStr));
+            unsigned int length = std::stoul(lengthStr);
 
-            // If no season number, default is season 1
-            unsigned short season = seaNum.empty() ? 1 : static_cast<unsigned short>(std::stoi(seaNum));
-
-            unsigned short numberInSeason = static_cast<unsigned short>(std::stoi(epsInSea));
-            unsigned int length = static_cast<unsigned>(std::stoi(lengthStr));
-
-            // Find TV show in collection by id
             TvShow* show = nullptr;
             for (size_t i = 0; i < col.size(); i++) {
                 TvShow* candidate = dynamic_cast<TvShow*>(col[i]);
@@ -83,25 +83,25 @@ namespace seneca {
                 throw std::invalid_argument("Show not found.");
 
 
-            // Create episode
+            // 6. Build the episode object
             TvEpisode ep;
             ep.m_show = show;
-            ep.m_numberOverall = numberOverall;
+            ep.m_numberOverall = epNum;
             ep.m_season = season;
-            ep.m_numberInSeason = numberInSeason;
+            ep.m_numberInSeason = epInSeason;
             ep.m_airDate = airDate;
             ep.m_length = length;
             ep.m_title = title;
             ep.m_summary = summary;
 
-            // Add to the show
+            // 7. Add to show
             show->m_episodes.push_back(ep);
         }
-
-
+    
 		double getEpisodeAverageLength() const;
 		std::list<std::string> getLongEpisodes() const;
 	};
 }
 
 #endif // !SENECA_TVSHOW_H
+

@@ -56,49 +56,29 @@ void Book::display(std::ostream& out) const {
 }
 
 Book* Book::createItem(const std::string& strBook) {
-    ifstream file(strBook);
-    if (!file.is_open()) {
-        cerr << "Can not open";
-        m_author.clear();
-        m_country[0] = '\0';
-        m_price = 0.0;
-        setTitle(nullptr);
-        setSummary(nullptr);
-        setYear(0.0);
-    }
+    if (strBook.empty() || strBook[0] == '#')
+        throw std::invalid_argument("Not a valid book.");
 
-    string line;
-    while (getline(file, line)) {
+    std::stringstream ss(strBook);
+    std::string author, title, country, priceStr, yearStr, summary;
 
-        MediaItem::trim(line);
+    std::getline(ss, author, ',');
+    std::getline(ss, title, ',');
+    std::getline(ss, country, ',');
+    std::getline(ss, priceStr, ',');
+    std::getline(ss, yearStr, ',');
+    std::getline(ss, summary);
 
-        if (line.empty() || line[0] == '#') {
-            throw invalid_argument("Not a valid book.");
-        }
+    MediaItem::trim(author);
+    MediaItem::trim(title);
+    MediaItem::trim(country);
+    MediaItem::trim(priceStr);
+    MediaItem::trim(yearStr);
+    MediaItem::trim(summary);
 
-        stringstream ss(line);
-        string author, title, country, priceStr, yearStr, summary;
+    double price = std::stod(priceStr);
+    unsigned short year = static_cast<unsigned short>(std::stoi(yearStr));
 
-        getline(ss, author, ',');
-        getline(ss, title, ',');
-        getline(ss, country, ',');
-        getline(ss, priceStr, ',');
-        getline(ss, yearStr, ',');
-        getline(ss, summary);
-
-        MediaItem::trim(author);
-        MediaItem::trim(title);
-        MediaItem::trim(country);
-        MediaItem::trim(priceStr);
-        MediaItem::trim(yearStr);
-        MediaItem::trim(summary);
-
-        double price = stod(priceStr);
-        unsigned short year = static_cast<unsigned short>(stoi(yearStr));
-
-        return new Book(author, title, country.c_str(), price, year, summary);
-    }
-
-    return nullptr;
-    
+    // Call your constructor that takes these 6 fields
+    return new Book(author, title, country.c_str(), price, year, summary);
 }

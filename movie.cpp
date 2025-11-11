@@ -9,7 +9,9 @@ using namespace std;
 using namespace seneca;
 
 Movie::Movie() : MediaItem("", "", 0) {}
+
 Movie::Movie(const std::string& title, const std::string& summary, unsigned short year): MediaItem(title, summary, year) {}
+
 void Movie::display(std::ostream& out) const {
     if (g_settings.m_tableView)
     {
@@ -46,36 +48,21 @@ void Movie::display(std::ostream& out) const {
 }
 
 Movie* Movie::createItem(const std::string& strMovie) {
-    ifstream file(strMovie);
-    if (!file.is_open()) {
-        setTitle(nullptr);
-        setSummary(nullptr);
-        setYear(0.0);
-    }
+    if (strMovie.empty() || strMovie[0] == '#')
+        throw std::invalid_argument("Not a valid movie.");
 
-    string line;
-    while (getline(file, line)) {
-        MediaItem::trim(line);
+    std::stringstream ss(strMovie);
+    std::string title, summary, yearStr;
 
-        if (line.empty() || line[0] == '#') {
-            throw invalid_argument("Not a valid movie.");
-        }
+    std::getline(ss, title, ',');
+    std::getline(ss, summary, ',');
+    std::getline(ss, yearStr, ',');
 
-        stringstream ss(line);
-        string title, summary, yearStr;
+    MediaItem::trim(title);
+    MediaItem::trim(summary);
+    MediaItem::trim(yearStr);
 
-        getline(ss, title, ',');
-        getline(ss, summary, ',');
-        getline(ss, yearStr, ',');
+    unsigned short year = static_cast<unsigned short>(std::stoi(yearStr));
 
-        MediaItem::trim(title);
-        MediaItem::trim(summary);
-        MediaItem::trim(yearStr);
-
-        unsigned short year = static_cast<unsigned short>(stoi(yearStr));
-
-        return new Movie(title, summary, year);
-    }
-
-    return nullptr;
+    return new Movie(title, summary, year);
 }

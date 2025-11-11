@@ -68,41 +68,26 @@ void TvShow::display(std::ostream& out) const
 }
 
 TvShow* TvShow::createItem(const std::string& strShow) {
-    ifstream file(strShow);
-    if (!file.is_open()) {
-        m_id = 0;
-        setTitle(nullptr);
-        setYear(0);
-        setSummary(nullptr);
-        return;
-    }
+    if (strShow.empty() || strShow[0] == '#')
+        throw std::invalid_argument("Not a valid show.");
 
-    string line;
-    while (getline(file, line)) {
-        MediaItem::trim(line);
+    std::stringstream ss(strShow);
+    std::string idStr, title, yearStr, summary;
 
-        if (line.empty() || line[0] == '#') {
-            throw invalid_argument("Not a valid show.");
-        }
+    std::getline(ss, idStr, ',');
+    std::getline(ss, title, ',');
+    std::getline(ss, yearStr, ',');
+    std::getline(ss, summary);
 
-        stringstream ss(line);
-        string idStr, title, yearStr, summary;
+    MediaItem::trim(idStr);
+    MediaItem::trim(title);
+    MediaItem::trim(yearStr);
+    MediaItem::trim(summary);
 
-        getline(ss, idStr, ',');
-        getline(ss, title, ',');
-        getline(ss, yearStr, ',');
-        getline(ss, summary);
+    unsigned int id = static_cast<unsigned int>(std::stoi(idStr));
+    unsigned short year = static_cast<unsigned short>(std::stoi(yearStr));
 
-        MediaItem::trim(idStr);
-        MediaItem::trim(title);
-        MediaItem::trim(yearStr);
-        MediaItem::trim(summary);
-
-        unsigned int id = static_cast<unsigned int>(stoi(idStr));
-        unsigned short year = static_cast<unsigned short>(stoi(yearStr));
-
-        return new TvShow(id, title, year, summary);
-    }
+    return new TvShow(id, title, year, summary);
 }
 
 double TvShow::getEpisodeAverageLength() const {

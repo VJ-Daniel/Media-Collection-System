@@ -12,7 +12,7 @@ namespace seneca {
 		//add any other private members that is required by your design
 	public:
 		void display(std::ostream& out) const override;
-		Movie* createItem(const std::string& strMovie);
+		static Movie* createItem(const std::string& strMovie);
 	};
 }
 #endif // !SENECA_MOVIE_H
