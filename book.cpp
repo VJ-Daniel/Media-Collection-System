@@ -1,4 +1,4 @@
-#define CRT_SECURE_NO_WARNINGS
+#define _CRT_SECURE_NO_WARNINGS
 #include <iomanip>
 #include <fstream>
 #include <sstream>
@@ -65,7 +65,6 @@ Book* Book::createItem(const std::string& strBook) {
         setTitle(nullptr);
         setSummary(nullptr);
         setYear(0.0);
-        return;
     }
 
     string line;

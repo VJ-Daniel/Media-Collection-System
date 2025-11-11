@@ -23,6 +23,9 @@ namespace seneca {
 
 		TvShow();
 		TvShow(unsigned int id, const std::string& title, unsigned short year, const std::string& summary);
+        //add any constructors that are necessary for your design
+        //this class will not offer any public constructors
+        //add any other private members that is required by your design
 
 	public:
 		void display(std::ostream& out) const override;

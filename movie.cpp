@@ -51,7 +51,6 @@ Movie* Movie::createItem(const std::string& strMovie) {
         setTitle(nullptr);
         setSummary(nullptr);
         setYear(0.0);
-        return;
     }
 
     string line;
