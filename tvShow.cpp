@@ -1,10 +1,26 @@
+/*
+Citation and Sources...
+Assignment 3
+Module: TvShow
+Filename: tvShow.cpp
+Author: VJ Daniel Uy
+Date: 11/15/2025
+-----------------------------------------------------------
+I declare that this submission is the result of my
+own work and I only copied the code that my professor provided to complete my assignments.
+This submitted piece of work has not been shared with any other student or 3rd party content provider.
+-----------------------------------------------------------
+*/
+#define _CRT_SECURE_NO_WARNINGS
 #include <iomanip>
 #include <fstream>
 #include <sstream>
 #include <numeric>
 #include <algorithm>
+#include <unordered_set>
 #include "tvShow.h"
 #include "settings.h"
+
 
 using namespace std;
 using namespace seneca;
@@ -13,6 +29,7 @@ TvShow::TvShow() : MediaItem("", "", 0), m_id(0) {}
 
 TvShow::TvShow(unsigned int id, const std::string& title, unsigned short year, const std::string& summary): MediaItem(title, summary, year), m_id(id) {}
 
+//unmodifiable 
 void TvShow::display(std::ostream& out) const
 {
     if (g_settings.m_tableView)
@@ -68,9 +85,11 @@ void TvShow::display(std::ostream& out) const
 }
 
 TvShow* TvShow::createItem(const std::string& strShow) {
+    //skips comments
     if (strShow.empty() || strShow[0] == '#')
-        throw std::invalid_argument("Not a valid show.");
-
+        throw "Not a valid show.";
+    
+    //parsing process
     std::stringstream ss(strShow);
     std::string idStr, title, yearStr, summary;
 
@@ -86,6 +105,16 @@ TvShow* TvShow::createItem(const std::string& strShow) {
 
     unsigned int id = static_cast<unsigned int>(std::stoi(idStr));
     unsigned short year = static_cast<unsigned short>(std::stoi(yearStr));
+
+    //prevents duplicates
+    static unsigned int loadedIDs[10] = { 0 };
+    static int loadedCount = 0;
+    for (int i = 0; i < loadedCount; i++) {
+        if (loadedIDs[i] == id) {
+            return nullptr; 
+        }
+    }
+    loadedIDs[loadedCount++] = id;
 
     return new TvShow(id, title, year, summary);
 }
@@ -109,24 +138,22 @@ double TvShow::getEpisodeAverageLength() const {
 std::list<std::string> TvShow::getLongEpisodes() const {
     std::list<std::string> result;
 
-    // Step 1: filter episodes that are at least 1 hour long into a temporary vector
     std::vector<TvEpisode> longEpisodes;
     std::copy_if(
         m_episodes.begin(),
         m_episodes.end(),
         std::back_inserter(longEpisodes),
         [](const TvEpisode& ep) {
-            return ep.m_length >= 3600;  // 1 hour in seconds
+            return ep.m_length >= 3600; 
         }
     );
 
-    // Step 2: transform filtered episodes into titles
     std::transform(
         longEpisodes.begin(),
         longEpisodes.end(),
         std::back_inserter(result),
         [](const TvEpisode& ep) {
-            return ep.m_title;   // return the episode title
+            return ep.m_title; 
         }
     );
 

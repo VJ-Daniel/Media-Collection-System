@@ -1,23 +1,36 @@
+/*
+Citation and Sources...
+Assignment 3
+Module: Book
+Filename: Book.cpp
+Author: VJ Daniel Uy
+Date: 11/15/2025
+-----------------------------------------------------------
+I declare that this submission is the result of my
+own work and I only copied the code that my professor provided to complete my assignments.
+This submitted piece of work has not been shared with any other student or 3rd party content provider.
+-----------------------------------------------------------
+*/
 #define _CRT_SECURE_NO_WARNINGS
 #include <iomanip>
 #include <fstream>
 #include <sstream>
+#include <cstring>
 #include "book.h" 
 #include "settings.h"
+
 using namespace seneca;
 using namespace std;
 
-Book::Book() : MediaItem("", "", 0), m_author(nullptr), m_country{}, m_price(0.0) {}
+Book::Book() : MediaItem("", "", 0), m_author(""), m_country{}, m_price(0.0) {}
 
-Book::Book(const string& author, const string& title, const char country[3], double price, unsigned short year, const string& summary)
-    : MediaItem(title, summary, year),
-    m_author(author),
-    m_price(price)
-{
+Book::Book(const string& author, const string& title, const char country[3], double price, unsigned short year, const string& summary) 
+    : MediaItem(title, summary, year), m_author(author), m_price(price) {
     strncpy(m_country, country, 2);
     m_country[2] = '\0';
 }
 
+//unmodifiable
 void Book::display(std::ostream& out) const {
     if (g_settings.m_tableView)
     {
@@ -56,9 +69,11 @@ void Book::display(std::ostream& out) const {
 }
 
 Book* Book::createItem(const std::string& strBook) {
+    //ignore first line
     if (strBook.empty() || strBook[0] == '#')
-        throw std::invalid_argument("Not a valid book.");
+        throw "Not a valid book.";
 
+    //parsing process
     std::stringstream ss(strBook);
     std::string author, title, country, priceStr, yearStr, summary;
 
@@ -79,6 +94,5 @@ Book* Book::createItem(const std::string& strBook) {
     double price = std::stod(priceStr);
     unsigned short year = static_cast<unsigned short>(std::stoi(yearStr));
 
-    // Call your constructor that takes these 6 fields
     return new Book(author, title, country.c_str(), price, year, summary);
 }

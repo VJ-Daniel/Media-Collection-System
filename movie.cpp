@@ -1,4 +1,17 @@
-#define CRT_SECURE_NO_WARNINGS
+/*
+Citation and Sources...
+Assignment 3
+Module: Movie
+Filename: movie.cpp
+Author: VJ Daniel Uy
+Date: 11/15/2025
+-----------------------------------------------------------
+I declare that this submission is the result of my
+own work and I only copied the code that my professor provided to complete my assignments.
+This submitted piece of work has not been shared with any other student or 3rd party content provider.
+-----------------------------------------------------------
+*/
+#define _CRT_SECURE_NO_WARNINGS
 #include <iomanip>
 #include <fstream>
 #include <sstream>
@@ -10,8 +23,9 @@ using namespace seneca;
 
 Movie::Movie() : MediaItem("", "", 0) {}
 
-Movie::Movie(const std::string& title, const std::string& summary, unsigned short year): MediaItem(title, summary, year) {}
+Movie::Movie(const std::string& title, unsigned short year, const std::string& summary): MediaItem(title, summary, year) {}
 
+//unmodifiable
 void Movie::display(std::ostream& out) const {
     if (g_settings.m_tableView)
     {
@@ -48,21 +62,23 @@ void Movie::display(std::ostream& out) const {
 }
 
 Movie* Movie::createItem(const std::string& strMovie) {
+    //skips comments
     if (strMovie.empty() || strMovie[0] == '#')
-        throw std::invalid_argument("Not a valid movie.");
+        throw "Not a valid movie.";
 
+    //parsing process
     std::stringstream ss(strMovie);
     std::string title, summary, yearStr;
 
     std::getline(ss, title, ',');
-    std::getline(ss, summary, ',');
     std::getline(ss, yearStr, ',');
+    std::getline(ss, summary, '\n');
 
     MediaItem::trim(title);
-    MediaItem::trim(summary);
     MediaItem::trim(yearStr);
+    MediaItem::trim(summary);
 
     unsigned short year = static_cast<unsigned short>(std::stoi(yearStr));
 
-    return new Movie(title, summary, year);
+    return new Movie(title, year, summary);
 }

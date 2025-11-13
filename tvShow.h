@@ -1,4 +1,17 @@
-﻿#ifndef SENECA_TVSHOW_H
+﻿/*
+Citation and Sources...
+Assignment 3
+Module: TvShow
+Filename: tvShow.h
+Author: VJ Daniel Uy
+Date: 11/15/2025
+-----------------------------------------------------------
+I declare that this submission is the result of my
+own work and I only copied the code that my professor provided to complete my assignments.
+This submitted piece of work has not been shared with any other student or 3rd party content provider.
+-----------------------------------------------------------
+*/
+#ifndef SENECA_TVSHOW_H
 #define SENECA_TVSHOW_H
 #include <list>
 #include <vector>
@@ -37,7 +50,7 @@ namespace seneca {
         static void addEpisode(Collection_t& col, const std::string& strEpisode) {
             // 1. Validate input
             if (strEpisode.empty() || strEpisode[0] == '#') {
-                throw std::invalid_argument("Not a valid episode.");
+                throw "Not a valid episode.";
             }
 
             // 2. Extract tokens

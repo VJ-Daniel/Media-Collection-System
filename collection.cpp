@@ -1,10 +1,24 @@
+/*
+Citation and Sources...
+Assignment 3
+Module: Collection
+Filename: collection.cpp
+Author: VJ Daniel Uy
+Date: 11/15/2025
+-----------------------------------------------------------
+I declare that this submission is the result of my
+own work and I only copied the code that my professor provided to complete my assignments.
+This submitted piece of work has not been shared with any other student or 3rd party content provider.
+-----------------------------------------------------------
+*/
+#define _CRT_SECURE_NO_WARNINGS
 #include <algorithm>
 #include "collection.h"
 
 using namespace std;
 using namespace seneca;
 
-Collection::Collection(const std::string& name) : m_cName(name) {}
+Collection::Collection(const std::string& name) : m_cName(name), m_observer(nullptr) {}
 
 Collection::~Collection() {
     for (auto ptr : m_collection) {
@@ -23,16 +37,16 @@ size_t Collection::size() const {
 }
 
 void Collection::setObserver(void (*observer)(const Collection&, const MediaItem&)) {
-        m_observer = observer;   // Store the function address
+        m_observer = observer;
 }
 
 Collection& Collection::operator+=(MediaItem* item) {
-    m_collection.push_back(item);
-
-    if (m_observer) {
-        m_observer(*this, *item);
+    if (item) {
+        m_collection.push_back(item);
+        if (m_observer) {
+            m_observer(*this, *item);
+        }
     }
-
     return *this;
 }
 
@@ -78,11 +92,7 @@ void Collection::sort(const std::string& field) {
             return a->getTitle() < b->getTitle();
         });
     }
-    else if (field == "summary") {
-        m_collection.sort([](const MediaItem* a, const MediaItem* b) {
-            return a->getSummary() < b->getSummary();
-        });
-    }
+
     else if (field == "year") {
         m_collection.sort([](const MediaItem* a, const MediaItem* b) {
             return a->getYear() < b->getYear();
@@ -93,8 +103,10 @@ void Collection::sort(const std::string& field) {
 namespace seneca {
     std::ostream& operator<<(std::ostream& os, const Collection& col) {
         for (auto item : col.m_collection) {
-            os << *item;  
+            if (item != nullptr) 
+                os << *item;
         }
         return os;
     }
 }
+
