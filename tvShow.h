@@ -48,12 +48,10 @@ namespace seneca {
 
         template<typename Collection_t>
         static void addEpisode(Collection_t& col, const std::string& strEpisode) {
-            // 1. Validate input
             if (strEpisode.empty() || strEpisode[0] == '#') {
                 throw "Not a valid episode.";
             }
 
-            // 2. Extract tokens
             std::stringstream ss(strEpisode);
             std::string idStr, epsNumStr, seasonStr, epsInSeasonStr, airDate, lengthStr, title, summary;
 
@@ -66,7 +64,6 @@ namespace seneca {
             std::getline(ss, title, ',');
             std::getline(ss, summary);
 
-            // 3. Trim values
             MediaItem::trim(idStr);
             MediaItem::trim(epsNumStr);
             MediaItem::trim(seasonStr);
@@ -76,12 +73,18 @@ namespace seneca {
             MediaItem::trim(title);
             MediaItem::trim(summary);
 
-            // 4. Convert numeric fields
             unsigned int id = std::stoul(idStr);
             unsigned short epNum = static_cast<unsigned short>(std::stoul(epsNumStr));
             unsigned short season = seasonStr.empty() ? 1 : static_cast<unsigned short>(std::stoul(seasonStr));
             unsigned short epInSeason = static_cast<unsigned short>(std::stoul(epsInSeasonStr));
-            unsigned int length = std::stoul(lengthStr);
+            unsigned int length = 0;
+
+            //parse (hh:mm::ss) format of length 
+            unsigned int h = 0, m = 0, sec = 0;
+            char fcol, scol = ':';
+            std::stringstream ls(lengthStr);
+            if (ls >> h >> fcol >> m >> scol >> sec)
+                length = h * 3600u + m * 60u + sec;
 
             TvShow* show = nullptr;
             for (size_t i = 0; i < col.size(); i++) {
@@ -92,11 +95,6 @@ namespace seneca {
                 }
             }
 
-            if (!show)
-                throw std::invalid_argument("Show not found.");
-
-
-            // 6. Build the episode object
             TvEpisode ep;
             ep.m_show = show;
             ep.m_numberOverall = epNum;
@@ -107,7 +105,6 @@ namespace seneca {
             ep.m_title = title;
             ep.m_summary = summary;
 
-            // 7. Add to show
             show->m_episodes.push_back(ep);
         }
     

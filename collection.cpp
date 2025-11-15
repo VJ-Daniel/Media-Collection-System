@@ -13,6 +13,7 @@ This submitted piece of work has not been shared with any other student or 3rd p
 */
 #define _CRT_SECURE_NO_WARNINGS
 #include <algorithm>
+#include <vector>
 #include "collection.h"
 
 using namespace std;
@@ -87,17 +88,17 @@ void Collection::removeQuotes() {
 }
 
 void Collection::sort(const std::string& field) {
+    std::vector<MediaItem*> temp(m_collection.begin(), m_collection.end());
     if (field == "title") {
-        m_collection.sort([](const MediaItem* a, const MediaItem* b) {
-            return a->getTitle() < b->getTitle();
-        });
+        std::sort(temp.begin(), temp.end(), [](const MediaItem* a, const MediaItem* b) { return a->getTitle() < b->getTitle(); });
     }
-
     else if (field == "year") {
-        m_collection.sort([](const MediaItem* a, const MediaItem* b) {
-            return a->getYear() < b->getYear();
-        });
+        std::sort(temp.begin(), temp.end(), [](const MediaItem* a, const MediaItem* b) { return a->getYear() < b->getYear(); });
     }
+    else if (field == "summary") {
+        std::sort(temp.begin(), temp.end(), [](const MediaItem* a, const MediaItem* b) { return a->getSummary() < b->getSummary(); });
+    }
+    m_collection.assign(temp.begin(), temp.end());
 }
 
 namespace seneca {
